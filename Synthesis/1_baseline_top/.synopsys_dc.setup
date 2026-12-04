@@ -1,0 +1,54 @@
+# Design Compiler setup: Nangate 45 nm Open Cell Library (FreePDK45, PDK v1.3).
+# Edit the paths in search_path to match the local installation.
+
+set search_path [list  . /synopsys/Nangate_FreePDK45/NangateOpenCellLibrary_PDKv1_3_v2010_12/Front_End/Liberty/CCS \
+			/synopsys/Nangate_FreePDK45/NangateOpenCellLibrary_PDKv1_3_v2010_12/Front_End/Liberty \
+			/synopsys/Nangate_FreePDK45/NangateOpenCellLibrary_PDKv1_3_v2010_12/Front_End/Verilog \
+                       /synopsys/Design_Compiler/libraries/syn \
+                       /synopsys/Design_Compiler/libraries/sim ]
+
+set link_library [list NangateOpenCellLibrary.db dw_foundation.sldb ]
+
+set target_library [list NangateOpenCellLibrary.db]
+
+# Netlist output, bus naming and EDIF settings
+set verilogout_no_tri true
+
+set edifin_lib_route_grid 1024
+set vhdlout_use_packages [list IEEE.std_logic_1164, IEEE.std_logic_arith, IEEE.std_logic_textio]
+
+set bus_dimension_separator_style "><"
+set gen_bus_member_naming_style "%s<%d>"
+set gen_bus_range_naming_style "%s<%d:%d>" 
+set bus_extraction_style  "%s<%d:%d>"
+
+set edifin_ground_net_name  "gnd!"
+set edifin_ground_net_property_name  ""
+set edifin_ground_net_property_value  ""
+set edifout_ground_name  "gnd"
+set edifout_ground_net_name  "gnd!"
+set edifout_ground_net_property_name  ""
+set edifout_ground_net_property_value  ""
+set edifout_ground_pin_name  "gnd!"
+set edifin_power_net_name  "vdd!"
+set edifin_power_net_property_name  ""
+set edifin_power_net_property_value  ""
+set edifout_power_name  "vdd"
+set edifout_power_net_name  "vdd!"
+set edifout_power_net_property_name  ""
+set edifout_power_net_property_value  ""
+set edifout_power_pin_name  "vdd!"
+set edifout_power_and_ground_representation  "net"
+
+set edifin_autoconnect_ports  "true"
+set compile_fix_multiple_port_nets  "true"
+set gen_match_ripper_wire_widths  "true"
+set link_force_case  "case_insensitive"
+set single_group_per_sheet  "true"
+set use_port_name_for_oscs  "false"
+set write_name_nets_same_as_ports  "true"
+
+set edifout_netlist_only  "false"
+set edifout_target_system  "cadence"
+set edifout_instantiate_ports  "true"
+

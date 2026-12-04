@@ -1,0 +1,45 @@
+# Simulation
+sim/
+xcelium.d/
+work/
+transcript
+*.vcd
+*.wlf
+# Python
+__pycache__/
+python/results/
+python/figures/
+*.pth
+# Design Compiler outputs
+*.mr
+*.pvl
+*.syn
+*.svf
+*.vg
+*.sdc
+*.area
+*.hold
+*.pow
+*.ref
+*.rpt
+*.viol
+*.logs
+Synthesis/*/*.setup
+!Synthesis/*/.synopsys_dc.setup
+command.log
+filenames.log
+alib-52/
+# Innovus outputs
+innovus/**/*.dat/
+innovus/**/*.spef
+innovus/**/*.log*
+innovus/**/*.cmd[0-9]*
+innovus/**/innovus.cmd*
+innovus/**/*.out
+innovus/**/*.gateCount
+innovus/**/timingReports/
+innovus/**/seed_*/
+innovus/**/scaled.io
+innovus/**/.cadence/
+innovus/**/.timing_file_*
+innovus/**/scheduling_file.*

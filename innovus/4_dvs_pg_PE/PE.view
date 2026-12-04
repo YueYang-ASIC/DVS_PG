@@ -1,0 +1,33 @@
+# Version:1.0 MMMC View Definition File
+# Do Not Remove Above Line
+
+set LP_LIB_ROOT /synopsys/Nangate_FreePDK45/NangateOpenCellLibrary_PDKv1_3_v2010_12/Low_Power
+set STDCELL_CCS /synopsys/Nangate_FreePDK45/NangateOpenCellLibrary_PDKv1_3_v2010_12/Front_End/Liberty/CCS
+
+# One library corner per rail: VDD_HI fast, VDD_MED typical, VDD_LO slow.
+create_library_set -name VDD_HI -timing [list \
+    ${STDCELL_CCS}/NangateOpenCellLibrary_fast_ccs.lib \
+    ${LP_LIB_ROOT}/Front_End/Liberty/NLDM/LowPowerOpenCellLibrary_fast.lib ]
+
+create_library_set -name VDD_MED -timing [list \
+    ${STDCELL_CCS}/NangateOpenCellLibrary_typical_ccs.lib \
+    ${LP_LIB_ROOT}/Front_End/Liberty/NLDM/LowPowerOpenCellLibrary_typical.lib ]
+
+create_library_set -name VDD_LO -timing [list \
+    ${STDCELL_CCS}/NangateOpenCellLibrary_slow_ccs.lib \
+    ${LP_LIB_ROOT}/Front_End/Liberty/NLDM/LowPowerOpenCellLibrary_slow.lib ]
+
+create_constraint_mode -name synth -sdc_files {PE.sdc} 
+
+create_delay_corner -name VDD_HI  -library_set {VDD_HI}
+create_delay_corner -name VDD_MED -library_set {VDD_MED}
+create_delay_corner -name VDD_LO  -library_set {VDD_LO}
+
+create_analysis_view -name VDD_HI  -constraint_mode {synth} -delay_corner {VDD_HI}
+create_analysis_view -name VDD_MED -constraint_mode {synth} -delay_corner {VDD_MED}
+create_analysis_view -name VDD_LO  -constraint_mode {synth} -delay_corner {VDD_LO}
+
+# Setup and hold are checked at all three rail corners.
+set_analysis_view \
+    -setup {VDD_LO  VDD_MED VDD_HI} \
+    -hold  {VDD_LO  VDD_MED VDD_HI}

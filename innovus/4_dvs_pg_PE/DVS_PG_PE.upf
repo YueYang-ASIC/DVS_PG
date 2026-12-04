@@ -1,0 +1,109 @@
+upf_version 2.0
+set_design_top PE
+
+# Supply nets; VDD_INT is the switched PE supply
+create_supply_net VDD_HI
+create_supply_net VDD_MED
+create_supply_net VDD_LO
+create_supply_net VSS
+create_supply_net VDD_INT
+
+# Supply ports
+create_supply_port VDD_HI  -direction in
+create_supply_port VDD_MED -direction in
+create_supply_port VDD_LO  -direction in
+create_supply_port VSS     -direction in
+
+connect_supply_net VDD_HI  -ports VDD_HI
+connect_supply_net VDD_MED -ports VDD_MED
+connect_supply_net VDD_LO  -ports VDD_LO
+connect_supply_net VSS     -ports VSS
+
+# Supply sets
+create_supply_set SS_INT -function {power VDD_INT} -function {ground VSS}
+create_supply_set SS_HI  -function {power VDD_HI}  -function {ground VSS}
+create_supply_set SS_MED -function {power VDD_MED} -function {ground VSS}
+create_supply_set SS_LO  -function {power VDD_LO}  -function {ground VSS}
+
+# PE_CTRL_DOMAIN: always-on (VDD_HI). Holds the top-level sleep/iso decode
+# (sleep_hi/med/lo, iso_en), which must stay powered when VDD_INT is off so that
+# the HEADER SLEEP and ISO_FENCE EN pins stay driven from pe_hi_en / pe_med_en.
+# -include_scope makes it the default domain, so no gate names are hard-coded;
+# PE_DOMAIN below takes the four submodules.
+create_power_domain PE_CTRL_DOMAIN \
+    -include_scope \
+    -supply { primary SS_HI }
+
+# PE_DOMAIN: switched supply VDD_INT. SPad, MAC, mux2, and the PE FSM/counters.
+create_power_domain PE_DOMAIN \
+    -elements { spad_pe mac_0 mux2_sum_in pe_ctrl_inst } \
+    -supply {primary SS_INT}
+
+# Power switches. DVS encoding {sleep_hi, sleep_med, sleep_lo}:
+#   HI  : sleep_hi=0, sleep_med=1, sleep_lo=1  -> VDD_HI  (1.25 V)
+#   MED : sleep_hi=1, sleep_med=0, sleep_lo=1  -> VDD_MED (1.10 V)
+#   LO  : sleep_hi=1, sleep_med=1, sleep_lo=0  -> VDD_LO  (0.95 V)
+#   OFF : all sleep=1, iso_en=1                -> gated
+
+create_power_switch PS_HI \
+    -domain             PE_DOMAIN \
+    -input_supply_port  {vin VDD_HI} \
+    -output_supply_port {vout VDD_INT} \
+    -control_port       {sleep sleep_hi} \
+    -on_state  {on  vin {!sleep}} \
+    -off_state {off     { sleep}}
+map_power_switch PS_HI \
+    -domain    PE_DOMAIN \
+    -lib_cells {HEADER_X4} \
+    -port_map  {{VDD vout} {VVDD vin} {SLEEP sleep} {VSS VSS}}
+
+create_power_switch PS_MED \
+    -domain             PE_DOMAIN \
+    -input_supply_port  {vin VDD_MED} \
+    -output_supply_port {vout VDD_INT} \
+    -control_port       {sleep sleep_med} \
+    -on_state  {on  vin {!sleep}} \
+    -off_state {off     { sleep}}
+map_power_switch PS_MED \
+    -domain    PE_DOMAIN \
+    -lib_cells {HEADER_X4} \
+    -port_map  {{VDD vout} {VVDD vin} {SLEEP sleep} {VSS VSS}}
+
+create_power_switch PS_LO \
+    -domain             PE_DOMAIN \
+    -input_supply_port  {vin VDD_LO} \
+    -output_supply_port {vout VDD_INT} \
+    -control_port       {sleep sleep_lo} \
+    -on_state  {on  vin {!sleep}} \
+    -off_state {off     { sleep}}
+map_power_switch PS_LO \
+    -domain    PE_DOMAIN \
+    -lib_cells {HEADER_X4} \
+    -port_map  {{VDD vout} {VVDD vin} {SLEEP sleep} {VSS VSS}}
+
+  
+# Isolation of the pe_ctrl_inst and spad_pe outputs, clamped to 0
+set_isolation PE_ISO \
+    -domain               PE_DOMAIN \
+    -isolation_signal     {iso_en} \
+    -isolation_sense      high \
+    -clamp_value          0 \
+    -applies_to           outputs\
+    -elements         {pe_ctrl_inst spad_pe}
+map_isolation_cell PE_ISO \
+    -domain    PE_DOMAIN \
+    -lib_cells {ISO_FENCE0_X4}
+
+# Voltages seen at the switch input port
+add_port_state vin -state {VDD_HI 1.25} -state {VDD_MED 1.10} \
+                   -state {VDD_LO  0.95} -state {OFF      0.00}
+
+# Power state table: one ACTIVE state with all three DVS rails on; the header
+# switches select one rail per PE.
+add_port_state VDD_HI  -state {HI  1.250000}
+add_port_state VDD_MED -state {MED 1.100000}
+add_port_state VDD_LO  -state {LO  0.950000}
+add_port_state VSS     -state {GND 0.000000}
+
+create_pst PST_PE -supplies {VDD_HI VDD_MED VDD_LO VSS}
+add_pst_state ACTIVE -pst PST_PE -state {HI MED LO GND}
