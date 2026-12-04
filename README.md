@@ -1,7 +1,6 @@
-# DVS-PG: per-PE dynamic voltage scaling and power gating for a row-stationary CNN accelerator
+# DVS-PG: A Post-Route Per-Processing-Element Dynamic Voltage Scaling and Power Gating Macro for Row-Stationary CNN Accelerators
 
-Source and scripts for *A Post-Route Per-Processing Element Dynamic Voltage Scaling and Power
-Gating Macro for Row-Stationary CNN Accelerators* (Yue Yang, Aaron Stillmaker).
+Source and scripts for *A Post-Route Per-Processing-Element Dynamic Voltage Scaling and Power Gating Macro for Row-Stationary CNN Accelerators* (Yue Yang, Aaron Stillmaker).
 
 The design is a 7x7 row-stationary processing-element (PE) array in which each PE is assigned,
 once per tile pass, to one of three supply rails (1.25 V, 1.10 V, 0.95 V) or power-gated OFF,
@@ -29,8 +28,8 @@ according to how many non-zero multiply-accumulate (MAC) operations it has to do
 | Folder | Contents |
 |---|---|
 | `RTL/` | Synthesizable Verilog of the DVS-PG accelerator; testbenches in `RTL/tb/` |
-| `Synthesis/` | One Design Compiler run per design, each with its own RTL snapshot ([README](Synthesis/README.md)) |
-| `innovus/` | One place-and-route run per design ([README](innovus/README.md)) |
+| `Synthesis/` | One Design Compiler run per design, each with its own RTL snapshot  |
+| `innovus/` | One place-and-route run per design |
 | `python/` | Golden reference, RTL verification, and the array-level power evaluation |
 
 Folder numbers are the same in `Synthesis/` and `innovus/`: each place-and-route run picks up the
